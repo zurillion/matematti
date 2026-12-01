@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}} · {{site_title}}</title>
+<link rel="stylesheet" href="{{root}}style.css">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" hidden>
+<header class="topbar">
+  <label for="nav-toggle" class="nav-button" aria-label="Indice">☰</label>
+  <a class="site-title" href="{{root}}index.html">{{site_title}}</a>
+</header>
+<nav class="sidebar">
+  <a class="site-title" href="{{root}}index.html">{{site_title}}</a>
+  {{nav}}
+</nav>
+<label for="nav-toggle" class="scrim" aria-hidden="true"></label>
+<main>
+  <a class="banner" href="{{root}}index.html" aria-label="{{site_title}}">
+    <img src="{{root}}assets/header.webp" alt="" width="1436" height="696">
+  </a>
+  <article>
+{{content}}
+  </article>
+</main>
+</body>
+</html>

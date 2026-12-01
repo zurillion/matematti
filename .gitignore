@@ -1,0 +1,6 @@
+_site/
+__pycache__/
+.venv/
+.DS_Store
+esempio/
+HANDOFF.md
