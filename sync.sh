@@ -15,11 +15,24 @@ YES=0
 [ -d "$VAULT_DIR" ] || { echo "Cartella del vault non trovata: $VAULT_DIR" >&2; exit 1; }
 cd "$REPO_DIR"
 
+# Radice del vault (la cartella che contiene .obsidian): serve per trovare le immagini
+# che Obsidian salva fuori dalla cartella sincronizzata.
+VAULT_ROOT="$VAULT_DIR"
+while [ "$VAULT_ROOT" != "/" ] && [ ! -d "$VAULT_ROOT/.obsidian" ]; do
+  VAULT_ROOT="$(dirname "$VAULT_ROOT")"
+done
+[ -d "$VAULT_ROOT/.obsidian" ] || VAULT_ROOT="$VAULT_DIR"
+
+PY=python3
+[ -x .venv/bin/python ] && PY=.venv/bin/python
+
 # -rt senza -l: i link simbolici vengono saltati. File e cartelle nascosti esclusi.
-RSYNC="rsync -rt --delete --exclude=.* $VAULT_DIR/ notes/"
+# _allegati/ è gestita da allegati.py e non viene toccata da rsync.
+RSYNC="rsync -rt --delete --exclude=.* --exclude=/_allegati/ $VAULT_DIR/ notes/"
+ALLEGATI="$PY allegati.py --notes notes --vault $VAULT_ROOT"
 
 echo "== Modifiche che verranno applicate a notes/ =="
-CHANGES=$($RSYNC --dry-run --itemize-changes | grep -v '^\.' || true)
+CHANGES=$( { $RSYNC --dry-run --itemize-changes | grep -v '^\.' || true; $ALLEGATI --src "$VAULT_DIR" --dry-run; } )
 if [ -z "$CHANGES" ]; then
   echo "(nessuna)"
 else
@@ -33,9 +46,7 @@ if [ $YES -eq 0 ]; then
 fi
 
 $RSYNC
-
-PY=python3
-[ -x .venv/bin/python ] && PY=.venv/bin/python
+$ALLEGATI >/dev/null
 TMP_OUT="$(mktemp -d)"
 trap 'rm -rf "$TMP_OUT"' EXIT
 echo "== Build di controllo =="

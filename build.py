@@ -39,6 +39,11 @@ def slugify(text: str) -> str:
     return re.sub(r"[\s_-]+", "-", text).strip("-") or "pagina"
 
 
+def nfc(text: str) -> str:
+    """I nomi file su macOS possono essere in forma NFD: confronta sempre in NFC."""
+    return unicodedata.normalize("NFC", text)
+
+
 def natural_key(s: str):
     return [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", s)]
 
@@ -82,8 +87,8 @@ def collect(src: Path):
                     continue
                 notes.append(Note(p, rel, meta, body))
             else:
-                files.setdefault(name.lower(), rel)
-                files.setdefault(rel.as_posix().lower(), rel)
+                files.setdefault(nfc(name).lower(), rel)
+                files.setdefault(nfc(rel.as_posix()).lower(), rel)
     # la nota "home" diventa index.html
     for n in notes:
         if n.rel.parent == Path(".") and n.rel.stem.lower() in HOME_NAMES:
@@ -117,7 +122,8 @@ class Converter:
         key = target.lower().removesuffix(".md")
         # allegati (immagini, pdf, ...)
         if bang or Path(target).suffix and Path(target).suffix.lower() != ".md":
-            f = self.files.get(target.lower()) or self.files.get(Path(target).name.lower())
+            t = nfc(target).lower()
+            f = self.files.get(t) or self.files.get(Path(t).name)
             if f:
                 self.used_files.add(f)
                 url = self.rel_url("files/" + f.as_posix(), cur)
