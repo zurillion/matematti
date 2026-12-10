@@ -7,7 +7,7 @@
 # La cartella sorgente si può cambiare con la variabile VAULT_DIR.
 set -eu
 
-VAULT_DIR="${VAULT_DIR:-/Users/giovanni/Documents/Obsidian/Note/Matematti}"
+VAULT_DIR="${VAULT_DIR:-/Users/giovanni/Documents/Obsidian/Note/Matematica/Matematti}"
 REPO_DIR="$(cd "$(dirname "$0")" && pwd)"
 YES=0
 [ "${1:-}" = "-y" ] && YES=1
@@ -27,8 +27,8 @@ PY=python3
 [ -x .venv/bin/python ] && PY=.venv/bin/python
 
 # -rt senza -l: i link simbolici vengono saltati. File e cartelle nascosti esclusi.
-# _allegati/ è gestita da allegati.py e non viene toccata da rsync.
-RSYNC="rsync -rt --delete --exclude=.* --exclude=/_allegati/ $VAULT_DIR/ notes/"
+# Esclusi anche i file di backup (*.bak, *.bak2, *~). _allegati/ è gestita da allegati.py e non viene toccata da rsync.
+RSYNC="rsync -rt --delete --exclude=.* --exclude=*.bak --exclude=*.bak[0-9]* --exclude=*~ --exclude=/_allegati/ $VAULT_DIR/ notes/"
 ALLEGATI="$PY allegati.py --notes notes --vault $VAULT_ROOT"
 
 echo "== Modifiche che verranno applicate a notes/ =="
